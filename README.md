@@ -83,8 +83,7 @@ Switch Rancher Desktop to containerd first, if you want zones or more than one n
 is its default (see [Switch to containerd](docs/installation.md#switch-to-containerd)).
 
 ```bash
-# a specific release; there are only release candidates until 1.0.0
-curl -fsSLO https://github.com/mickeybyte/rank3k/releases/download/v1.0.0-rc5/rank3k.sh
+curl -fsSLO https://github.com/mickeybyte/rank3k/releases/latest/download/rank3k.sh
 chmod +x rank3k.sh
 
 ./rank3k.sh doctor             # what is missing?

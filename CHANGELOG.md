@@ -5,6 +5,18 @@ All notable changes to rank3k are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
+First stable release: k3k virtual clusters on Rancher Desktop, with node pools, simulated
+zones, https for your apps, and optional import into Rancher. The features are listed under
+[1.0.0-rc3](https://github.com/mickeybyte/rank3k/blob/v1.0.0/CHANGELOG.md#100-rc3---2026-12-27).
+
+Not tested yet: `trust` on macOS, and shared mode when Rancher Desktop uses dockerd.
+
+Changes since 1.0.0-rc5:
+
+- Documentation: in shared mode, `--servers` does not add nodes.
+
 ## [1.0.0-rc5] - 2026-12-27
 
 - The README is short now; the details are in the `docs` folder. Messages of the script link
@@ -50,6 +62,7 @@ First public version, as a release candidate for 1.0.0.
 - `install-rancher` installs Rancher, and `create` or `import` adds clusters to it, with labels.
 - `install-k3k` and `install-cli` install the k3k controller and the matching `k3kcli`.
 
+[1.0.0]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0
 [1.0.0-rc5]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc5
 [1.0.0-rc4]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc4
 [1.0.0-rc3]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc3

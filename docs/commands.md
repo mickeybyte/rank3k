@@ -55,7 +55,7 @@ and Kubernetes build from them stay within 63 characters.
 |---|---|
 | `--mode shared\|virtual` | Default `shared`. Shared mode runs workloads on the host; virtual mode runs real K3s agents. |
 | `--agents N` | Agent (worker) nodes; with `--zones`, per zone. Default 1. Implies virtual mode. |
-| `--servers N` | Control-plane nodes, in both modes (shared mode supports HA servers). With more than one, run `recover` after every Rancher Desktop restart, see [Clusters with more than one server](clusters.md#clusters-with-more-than-one-server). |
+| `--servers N` | Control-plane nodes, in both modes (shared mode supports HA servers). In shared mode the servers do not show up as nodes: you see one node, your Rancher Desktop. With more than one, run `recover` after every Rancher Desktop restart, see [Clusters with more than one server](clusters.md#clusters-with-more-than-one-server). |
 | `--k3s-version V` | The K3s (Kubernetes) version, in both modes: `v1.34` for its newest patch release, or an exact one like `v1.34.3+k3s1`. Default: the version of Rancher Desktop. See [K3s version](clusters.md#k3s-version). |
 | `--zones N` | N zones with `--agents` nodes each, at most 20 nodes in total. Implies virtual mode. See [Node pools and zones](zones-and-pools.md#node-pools-and-zones). |
 | `--storage S` | Where a virtual cluster keeps its volumes: `emptydir` (default, lost when a node is replaced), `node` or `shared` (both kept). `node` and `shared` imply virtual mode. See [Storage](storage-and-disk.md#storage). |

@@ -119,7 +119,7 @@
 # Settings can be overridden with environment variables, e.g.
 #   HOST_CONTEXT=rancher-desktop RANCHER_HOST=rancher.my.lab ./rank3k.sh doctor
 
-RANK3K_VERSION="1.0.0-rc5"
+RANK3K_VERSION="1.0.0"
 # The documentation of this version
 DOCS_URL="https://github.com/mickeybyte/rank3k/blob/v$RANK3K_VERSION/docs"
 # This script, by absolute path, to run it again per cluster (see run_for_cluster)
