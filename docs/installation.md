@@ -72,7 +72,7 @@ that works; a newer k3k may change how it runs agents. If something breaks on a 
 
 | Component | Version |
 |---|---|
-| rank3k | 1.0.0 |
+| rank3k | 1.0.1 |
 | Rancher Desktop | 1.25 (containerd) |
 | Kubernetes (Rancher Desktop) | v1.35.9+k3s1 |
 | Traefik | v3.7.1 |
