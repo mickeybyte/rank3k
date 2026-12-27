@@ -5,6 +5,13 @@ All notable changes to rank3k are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0-rc4] - 2026-12-27
+
+- README: how to switch Rancher Desktop from dockerd, its default, to containerd, which
+  virtual mode needs, with the command for each system.
+- `create` and `doctor` name that command when Rancher Desktop uses dockerd.
+- README: says what is not tested yet (`trust` on macOS, shared mode under dockerd).
+
 ## [1.0.0-rc3] - 2026-12-27
 
 First public version, as a release candidate for 1.0.0.
@@ -38,4 +45,5 @@ First public version, as a release candidate for 1.0.0.
 - `install-rancher` installs Rancher, and `create` or `import` adds clusters to it, with labels.
 - `install-k3k` and `install-cli` install the k3k controller and the matching `k3kcli`.
 
+[1.0.0-rc4]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc4
 [1.0.0-rc3]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc3

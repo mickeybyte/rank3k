@@ -119,7 +119,7 @@
 # Settings can be overridden with environment variables, e.g.
 #   HOST_CONTEXT=rancher-desktop RANCHER_HOST=rancher.my.lab ./rank3k.sh doctor
 
-RANK3K_VERSION="1.0.0-rc3"
+RANK3K_VERSION="1.0.0-rc4"
 # This script, by absolute path, to run it again per cluster (see run_for_cluster)
 RANK3K_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
@@ -652,6 +652,9 @@ host_runtime() {
   hk get nodes -o jsonpath='{.items[0].status.nodeInfo.containerRuntimeVersion}' 2>/dev/null || true
 }
 
+# Rancher Desktop's command line. In WSL the Linux one can fail to reach the app on Windows.
+rdctl_name() { if [[ "$(platform)" == wsl ]]; then echo rdctl.exe; else echo rdctl; fi; }
+
 # Virtual mode runs K3s servers and agents, each with its own kubelet, in pods. Under
 # dockerd (cgroup v2) a pod gets a private cgroup namespace: k3k then sees cgroup "/" and
 # sets cgroup-root=/, and the kubelet fails with "cannot enter cgroupv2
@@ -660,7 +663,7 @@ need_containerd() {
   local rt
   rt="$(host_runtime)"
   [[ "$rt" != docker://* ]] \
-    || die "virtual mode does not work when the host runs dockerd ($rt): the k3k pods get a private cgroup namespace and their kubelet cannot start; switch Rancher Desktop to containerd (Preferences > Container Engine), or use shared mode"
+    || die "virtual mode does not work when the host runs dockerd ($rt): the k3k pods get a private cgroup namespace and their kubelet cannot start; switch Rancher Desktop to containerd (Preferences > Container Engine, or: $(rdctl_name) set --container-engine.name=containerd), or use shared mode"
 }
 
 controller_installed() {
@@ -4203,7 +4206,7 @@ doctor() {
     pass "host cluster reachable: $(awk '{print $1" "$5; exit}' <<<"$t")"
     rt="$(host_runtime)"
     if [[ "$rt" == docker://* ]]; then
-      note "container runtime $rt: virtual mode (--agents, --zones, pools) does not work under dockerd; switch Rancher Desktop to containerd"
+      note "container runtime $rt: virtual mode (--agents, --zones, pools) does not work under dockerd, the default of Rancher Desktop; switch it to containerd: $(rdctl_name) set --container-engine.name=containerd"
     else
       pass "container runtime ${rt:-unknown}"
     fi

@@ -2724,3 +2724,11 @@ default/lost|k3k-vc-pool-ab-0|/var/lib/rancher/k3s/storage/pvc-2'
   STORAGE=node; run create_checks vc-a
   [ "$status" -ne 0 ]; [[ "$output" == *"needs a virtual-mode cluster"* ]]
 }
+
+@test "need_containerd: names the command to switch, rdctl.exe in WSL" {
+  host_runtime() { echo docker://28.1.1; }
+  platform() { echo wsl; }; run need_containerd
+  [ "$status" -ne 0 ]; [[ "$output" == *"rdctl.exe set --container-engine.name=containerd"* ]]
+  platform() { echo macos; }; run need_containerd
+  [ "$status" -ne 0 ]; [[ "$output" == *"or: rdctl set --container-engine.name=containerd"* ]]
+}
