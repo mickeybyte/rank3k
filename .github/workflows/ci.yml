@@ -1,0 +1,61 @@
+# Runs on every push and pull request. No cluster is needed: it checks the script with
+# shellcheck and runs the unit tests in tests/ on Linux and on macOS (with the bash 3.2
+# that macOS ships, to keep the script compatible with it).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: shellcheck
+        run: shellcheck rank3k.sh
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Install bats
+        # Pinned by commit: a moved tag fails the job.
+        run: |
+          git clone -q --depth 1 --branch v1.11.1 https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats"
+          [ "$(git -C "$RUNNER_TEMP/bats" rev-parse HEAD)" = b640ec3cf2c7c9cfc9e6351479261186f76eeec8 ] || { echo "bats v1.11.1 is not the expected commit"; exit 1; }
+      - name: Use the system bash 3.2 on macOS
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -sf /bin/bash "$RUNNER_TEMP/bin/bash"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install kubectl on macOS
+        # The merge and create tests run kubectl; the Ubuntu runners have it, macOS does not.
+        if: runner.os == 'macOS'
+        # Pinned by version and checksum.
+        run: |
+          case "$(uname -m)" in
+            x86_64) arch=amd64; sum=88379aff5c8111de6be0a394adffba2819e44cde269f3ab23cef76de1a48eaa8 ;;
+            arm64)  arch=arm64; sum=55701af0d51815ee335f240e48acf0959c3c23017ed3fa816e880c4a92bae581 ;;
+            *) echo "no kubectl checksum for $(uname -m)"; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSLo "$RUNNER_TEMP/bin/kubectl" "https://dl.k8s.io/release/v1.37.2/bin/darwin/${arch}/kubectl"
+          echo "${sum}  $RUNNER_TEMP/bin/kubectl" | shasum -a 256 -c -
+          chmod +x "$RUNNER_TEMP/bin/kubectl"
+      - name: Unit tests
+        run: |
+          bash --version | head -1
+          "$RUNNER_TEMP/bats/bin/bats" tests/
