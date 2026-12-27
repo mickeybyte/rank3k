@@ -119,7 +119,9 @@
 # Settings can be overridden with environment variables, e.g.
 #   HOST_CONTEXT=rancher-desktop RANCHER_HOST=rancher.my.lab ./rank3k.sh doctor
 
-RANK3K_VERSION="1.0.0-rc4"
+RANK3K_VERSION="1.0.0-rc5"
+# The documentation of this version
+DOCS_URL="https://github.com/mickeybyte/rank3k/blob/v$RANK3K_VERSION/docs"
 # This script, by absolute path, to run it again per cluster (see run_for_cluster)
 RANK3K_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
@@ -841,7 +843,7 @@ check_k3s_version() {
   else
     [[ "$have" != "$(k3s_tag "$K3S_VERSION")" ]] || return 0
   fi
-  die "'$1' already exists with K3s $have; create does not change the version of an existing cluster (see 'K3s version' in the README)"
+  die "'$1' already exists with K3s $have; create does not change the version of an existing cluster (see $DOCS_URL/clusters.md#k3s-version)"
 }
 
 # Agents k3k itself runs in a new cluster: none with --zones, where every zone is a pool, or
@@ -1607,7 +1609,7 @@ restore_agent_features() {
   local name="$1" id="$2" f
   f="$(agent_features "$id")"
   if [[ -z "$f" ]]; then
-    warn "Rancher has no agent features for $id; if '$name' does not connect, see Troubleshooting in the README"
+    warn "Rancher has no agent features for $id; if '$name' does not connect, see $DOCS_URL/troubleshooting.md"
     return 0
   fi
   vk "$name" -n cattle-system set env deploy/cattle-cluster-agent "CATTLE_FEATURES=$f" >/dev/null
@@ -4377,7 +4379,7 @@ perf_hint() { PERF_HINTS+=("$*"); }
 
 perf_disk_hint() {
   case "$(platform)" in
-    wsl)   perf_hint "slow disk: move Rancher Desktop's disks to a faster or less busy drive (README: Disk performance), exclude its ext4.vhdx files from antivirus scanning, or run fewer clusters" ;;
+    wsl)   perf_hint "slow disk: move Rancher Desktop's disks to a faster or less busy drive (see $DOCS_URL/storage-and-disk.md#disk-performance), exclude its ext4.vhdx files from antivirus scanning, or run fewer clusters" ;;
     macos) perf_hint "slow disk: free space on the Mac's disk, close disk-heavy programs, or run fewer clusters" ;;
     *)     perf_hint "slow disk: check what else uses the disk (iostat -x 2), move /var/lib to a faster disk, or run fewer clusters" ;;
   esac

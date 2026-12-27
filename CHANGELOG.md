@@ -5,6 +5,11 @@ All notable changes to rank3k are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0-rc5] - 2026-12-27
+
+- The README is short now; the details are in the `docs` folder. Messages of the script link
+  to the documentation of their own version.
+
 ## [1.0.0-rc4] - 2026-12-27
 
 - README: how to switch Rancher Desktop from dockerd, its default, to containerd, which
@@ -45,5 +50,6 @@ First public version, as a release candidate for 1.0.0.
 - `install-rancher` installs Rancher, and `create` or `import` adds clusters to it, with labels.
 - `install-k3k` and `install-cli` install the k3k controller and the matching `k3kcli`.
 
+[1.0.0-rc5]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc5
 [1.0.0-rc4]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc4
 [1.0.0-rc3]: https://github.com/mickeybyte/rank3k/releases/tag/v1.0.0-rc3

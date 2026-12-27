@@ -2732,3 +2732,41 @@ default/lost|k3k-vc-pool-ab-0|/var/lib/rancher/k3s/storage/pvc-2'
   platform() { echo macos; }; run need_containerd
   [ "$status" -ne 0 ]; [[ "$output" == *"or: rdctl set --container-engine.name=containerd"* ]]
 }
+
+# ---- documentation ------------------------------------------------------------
+
+# Anchors of the headings in a Markdown file, as GitHub makes them; $1 = file
+anchors() {
+  awk '/^```/ {code = !code} !code && /^#+ / {sub(/^#+ /, ""); print tolower($0)}' "$1" \
+    | LC_ALL=C sed -e 's/[^a-z0-9_ -]//g' -e 's/ /-/g'
+}
+
+@test "documentation: every link to a file or heading exists, also those in the script" {
+  root="$BATS_TEST_DIRNAME/.."; bad=""; n=0
+  while IFS='|' read -r from link; do
+    [ -n "$link" ] || continue
+    n=$((n + 1)); file="${link%%#*}"; anchor=""
+    case "$link" in *'#'*) anchor="${link#*#}" ;; esac
+    if [ -z "$file" ]; then target="$root/$from"; else target="$root/$(dirname "$from")/$file"; fi
+    if [ ! -e "$target" ]; then bad="$bad $from:$link"; continue; fi
+    [ -z "$anchor" ] || anchors "$target" | grep -xF -- "$anchor" >/dev/null || bad="$bad $from:$link"
+  done <<EOF
+$(cd "$root"; for f in README.md CONTRIBUTING.md docs/*.md; do
+    grep -oE '\]\([^)]+\)' "$f" | sed -e 's/^](//' -e 's/)$//' | grep -vE '^https?:' | sed "s#^#$f|#"
+  done
+  grep -oE '[$]DOCS_URL/[a-z0-9-]+[.]md(#[a-z0-9-]+)?' rank3k.sh | sed 's#^[$]DOCS_URL/#rank3k.sh|docs/#')
+EOF
+  [ "$n" -gt 40 ] || { echo "only $n links found"; false; }
+  [ -z "$bad" ] || { echo "broken:$bad"; false; }
+}
+
+@test "documentation: every file in docs is linked from the README, and every command is described" {
+  root="$BATS_TEST_DIRNAME/.."
+  for f in "$root"/docs/*.md; do grep -qF "](docs/$(basename "$f"))" "$root/README.md" || { echo "$f"; false; }; done
+  for c in $(sed -n 's/^#   \.\/rank3k\.sh \([a-z0-9-]*\).*/\1/p' "$root/rank3k.sh" | sort -u); do
+    [ "$c" != version ] || continue   # with the global flags
+    for f in README.md docs/commands.md; do
+      grep -qE "^[|].*\`$c[ \`]" "$root/$f" || { echo "$c is not in $f"; false; }
+    done
+  done
+}
